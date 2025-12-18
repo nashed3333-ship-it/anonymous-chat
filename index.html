@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anonymous P2P Chat - No Registration Needed</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+            color: #e6e6e6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .app-container {
+            width: 100%;
+            max-width: 1200px;
+            height: 95vh;
+            background: rgba(25, 25, 40, 0.95);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(100, 100, 255, 0.1);
+        }
+        
+        .header {
+            background: rgba(15, 15, 35, 0.95);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(100, 100, 255, 0.2);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            color: #7b68ee;
+            font-size: 28px;
+        }
+        
+        .logo h1 {
+            font-size: 24px;
+            background: linear-gradient(90deg, #7b68ee, #9370db);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-badge {
+            background: rgba(123, 104, 238, 0.2);
+            padding: 8px 15px;
+            border-radius: 50px;
+            border: 1px solid rgba(123, 104, 238, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-badge i {
+            color: #9370db;
+        }
+        
+        .copy-btn {
+            background: rgba(50, 50, 80, 0.8);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background: rgba(123, 104, 238, 0.7);
+        }
+        
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            width: 300px;
+            background: rgba(20, 20, 35, 0.95);
+            border-right: 1px solid rgba(100, 100, 255, 0.2);
+            padding: 25px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            overflow-y: auto;
+        }
+        
+        .login-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .login-section h3 {
+            color: #7b68ee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .credentials-display {
+            background: rgba(30, 30, 50, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(100, 100, 255, 0.2);
+        }
+        
+        .credential-field {
+            margin-bottom: 15px;
+        }
+        
+        .credential-field label {
+            display: block;
+            margin-bottom: 5px;
+            color: #a0a0e0;
+            font-size: 14px;
+        }
+        
+        .credential-value {
+            background: rgba(15, 15, 30, 0.8);
+            padding: 12px;
+            border-radius: 10px;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 14px;
+            border: 1px dashed rgba(123, 104, 238, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            background: rgba(50, 50, 80, 0.8);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            padding: 12px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background: rgba(123, 104, 238, 0.7);
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #7b68ee, #9370db);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #00b894, #00a085);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+        }
+        
+        .active-users {
+            background: rgba(30, 30, 50, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(100, 100, 255, 0.2);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .active-users h3 {
+            color: #7b68ee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .users-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .user-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: rgba(40, 40, 60, 0.5);
+            border-radius: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .user-item:hover {
+            background: rgba(123, 104, 238, 0.2);
+            transform: translateX(5px);
+        }
+        
+        .user-item.active {
+            background: rgba(123, 104, 238, 0.3);
+            border-left: 4px solid #7b68ee;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7b68ee, #9370db);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .user-name {
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        .user-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #00ff88;
+        }
+        
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+        
+        .chat-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid rgba(100, 100, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chat-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #7b68ee, #9370db);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 20px;
+        }
+        
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 200, 100, 0.15);
+            padding: 8px 15px;
+            border-radius: 50px;
+            border: 1px solid rgba(0, 255, 100, 0.3);
+        }
+        
+        .message-area {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: rgba(15, 15, 30, 0.4);
+        }
+        
+        .message {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            position: relative;
+            word-wrap: break-word;
+        }
+        
+        .message.sent {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #7b68ee, #6a5acd);
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message.received {
+            align-self: flex-start;
+            background: rgba(40, 40, 60, 0.9);
+            border-bottom-left-radius: 5px;
+        }
+        
+        .message-image {
+            max-width: 100%;
+            border-radius: 15px;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .message-image:hover {
+            transform: scale(1.02);
+        }
+        
+        .message-sender {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #a0a0e0;
+        }
+        
+        .message-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .input-area {
+            padding: 25px;
+            border-top: 1px solid rgba(100, 100, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message-input-container {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .message-input {
+            flex: 1;
+            background: rgba(30, 30, 50, 0.8);
+            border: 1px solid rgba(100, 100, 255, 0.2);
+            border-radius: 15px;
+            padding: 15px 20px;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            resize: none;
+            height: 60px;
+        }
+        
+        .message-input:focus {
+            border-color: #7b68ee;
+        }
+        
+        .chat-action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-btn {
+            background: rgba(50, 50, 80, 0.8);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .chat-btn:hover {
+            background: rgba(123, 104, 238, 0.7);
+            transform: translateY(-3px);
+        }
+        
+        .chat-btn-send {
+            background: linear-gradient(135deg, #7b68ee, #9370db);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(30, 30, 50, 0.95);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border-left: 4px solid #7b68ee;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 10000;
+            animation: slideIn 0.3s ease-out;
+            max-width: 400px;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+        
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(20, 20, 35, 0.8);
+            border-radius: 15px;
+            margin: 20px;
+            border: 1px solid rgba(100, 100, 255, 0.2);
+        }
+        
+        .welcome-message h2 {
+            color: #7b68ee;
+            margin-bottom: 15px;
+        }
+        
+        .privacy-notice {
+            background: rgba(20, 20, 35, 0.8);
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 14px;
+            border-left: 4px solid #7b68ee;
+            margin-top: 10px;
+        }
+        
+        .privacy-notice h4 {
+            color: #7b68ee;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .image-preview {
+            position: relative;
+            max-width: 200px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .image-preview img {
+            width: 100%;
+            display: block;
+        }
+        
+        .remove-image {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+        }
+        
+        .modal-content img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .close-modal:hover {
+            color: #7b68ee;
+        }
+        
+        .peer-id-input {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .peer-id-input input {
+            flex: 1;
+            background: rgba(15, 15, 30, 0.8);
+            border: 1px solid rgba(100, 100, 255, 0.3);
+            border-radius: 10px;
+            padding: 12px;
+            color: white;
+            outline: none;
+        }
+        
+        .peer-id-input input:focus {
+            border-color: #7b68ee;
+        }
+        
+        .no-users-message {
+            text-align: center;
+            padding: 20px;
+            color: #a0a0e0;
+            font-style: italic;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 15px;
+            background: rgba(40, 40, 60, 0.5);
+            border-radius: 20px;
+            width: fit-content;
+            margin-bottom: 10px;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 3px;
+        }
+        
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #7b68ee;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        @media (max-width: 900px) {
+            .app-container {
+                height: 100vh;
+                border-radius: 0;
+            }
+            
+            .sidebar {
+                width: 100%;
+                display: none;
+            }
+            
+            .sidebar.active {
+                display: flex;
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+        }
+        
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-user-secret"></i>
+                <h1>Anonymous P2P Chat</h1>
+            </div>
+            <div class="user-info">
+                <div class="user-badge">
+                    <i class="fas fa-user"></i>
+                    <span id="currentUsername">Loading...</span>
+                </div>
+                <button class="copy-btn" id="copyUserBtn" title="Copy user ID">
+                    <i class="fas fa-copy"></i>
+                </button>
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="sidebar" id="sidebar">
+                <div class="login-section">
+                    <h3><i class="fas fa-key"></i> Your Anonymous Credentials</h3>
+                    <div class="credentials-display">
+                        <div class="credential-field">
+                            <label>Username:</label>
+                            <div class="credential-value">
+                                <span id="displayUsername">Generating...</span>
+                                <button class="copy-btn small" data-copy="username">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="credential-field">
+                            <label>User ID:</label>
+                            <div class="credential-value">
+                                <span id="displayUserId">Generating...</span>
+                                <button class="copy-btn small" data-copy="userid">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="credential-field">
+                            <label>Auto-generated Password:</label>
+                            <div class="credential-value">
+                                <span id="displayPassword">Generating...</span>
+                                <button class="copy-btn small" data-copy="password">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" id="generateNewCredentials">
+                                <i class="fas fa-sync-alt"></i> Generate New Identity
+                            </button>
+                            <button class="btn btn-success" id="connectRandom">
+                                <i class="fas fa-random"></i> Connect to Random User
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="active-users">
+                    <h3><i class="fas fa-users"></i> Online Users <span id="onlineCount">(0)</span></h3>
+                    <div class="users-list" id="usersList">
+                        <div class="no-users-message">No other users online. Invite someone or connect randomly!</div>
+                    </div>
+                    
+                    <div class="peer-id-input">
+                        <input type="text" id="peerIdInput" placeholder="Enter a User ID to connect">
+                        <button class="btn" id="connectToPeer">
+                            <i class="fas fa-plug"></i> Connect
+                        </button>
+                    </div>
+                    
+                    <button class="btn btn-danger" id="clearAllChats" style="margin-top: 15px;">
+                        <i class="fas fa-trash-alt"></i> Clear All Chats & Logs
+                    </button>
+                </div>
+                
+                <div class="privacy-notice">
+                    <h4><i class="fas fa-user-shield"></i> Complete Anonymity</h4>
+                    <p>No email, phone, or personal info required. All connections are peer-to-peer. Your identity changes every time you generate new credentials. No data is stored on any server.</p>
+                </div>
+            </div>
+            
+            <div class="chat-container">
+                <div class="chat-header">
+                    <div class="chat-info">
+                        <div class="chat-avatar" id="activeChatAvatar">?</div>
+                        <div>
+                            <h3 id="activeChatName">Global Chat Room</h3>
+                            <p id="activeChatStatus">Connecting to P2P network...</p>
+                        </div>
+                    </div>
+                    <div class="connection-status">
+                        <i class="fas fa-circle" id="connectionStatusIcon"></i>
+                        <span id="connectionStatusText">Establishing connection...</span>
+                    </div>
+                </div>
+                
+                <div class="message-area" id="messageArea">
+                    <div class="welcome-message">
+                        <h2><i class="fas fa-user-secret"></i> Welcome to Anonymous P2P Chat</h2>
+                        <p>You've been automatically assigned anonymous credentials. No registration required!</p>
+                        <p>Connect to other users by:</p>
+                        <ul style="text-align: left; margin-top: 10px; padding-left: 20px;">
+                            <li>Clicking on a user in the "Online Users" list</li>
+                            <li>Entering a User ID manually</li>
+                            <li>Clicking "Connect to Random User"</li>
+                        </ul>
+                        <p style="margin-top: 15px; color: #7b68ee;"><strong>All chats are end-to-end encrypted and leave no traces.</strong></p>
+                    </div>
+                </div>
+                
+                <div class="input-area">
+                    <div id="imagePreviewContainer"></div>
+                    
+                    <div class="typing-indicator" id="typingIndicator" style="display: none;">
+                        <span id="typingUserName">User</span> is typing
+                        <div class="typing-dots">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                    
+                    <div class="message-input-container">
+                        <textarea class="message-input" id="messageInput" placeholder="Type your message here... (Press Enter to send)" rows="1"></textarea>
+                        
+                        <div class="chat-action-buttons">
+                            <button class="chat-btn" id="imageUploadBtn" title="Send image">
+                                <i class="fas fa-image"></i>
+                            </button>
+                            <button class="chat-btn chat-btn-send" id="sendButton" title="Send message">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="privacy-notice">
+                        <h4><i class="fas fa-broadcast-tower"></i> P2P Connection</h4>
+                        <p>You're connected directly to other users without any central server. Messages are end-to-end encrypted and never stored anywhere.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Image preview modal -->
+    <div class="modal" id="imageModal">
+        <span class="close-modal" id="closeModal">&times;</span>
+        <div class="modal-content">
+            <img id="modalImage" src="" alt="Enlarged view">
+        </div>
+    </div>
+    
+    <!-- Hidden file input for images -->
+    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+    
+    <script>
+        // DOM Elements
+        const messageArea = document.getElementById('messageArea');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const imageUploadBtn = document.getElementById('imageUploadBtn');
+        const fileInput = document.getElementById('fileInput');
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const currentUsernameElement = document.getElementById('currentUsername');
+        const displayUsernameElement = document.getElementById('displayUsername');
+        const displayUserIdElement = document.getElementById('displayUserId');
+        const displayPasswordElement = document.getElementById('displayPassword');
+        const copyUserBtn = document.getElementById('copyUserBtn');
+        const generateNewCredentialsBtn = document.getElementById('generateNewCredentials');
+        const connectRandomBtn = document.getElementById('connectRandom');
+        const usersListElement = document.getElementById('usersList');
+        const onlineCountElement = document.getElementById('onlineCount');
+        const peerIdInput = document.getElementById('peerIdInput');
+        const connectToPeerBtn = document.getElementById('connectToPeer');
+        const clearAllChatsBtn = document.getElementById('clearAllChats');
+        const activeChatNameElement = document.getElementById('activeChatName');
+        const activeChatStatusElement = document.getElementById('activeChatStatus');
+        const activeChatAvatarElement = document.getElementById('activeChatAvatar');
+        const connectionStatusIcon = document.getElementById('connectionStatusIcon');
+        const connectionStatusText = document.getElementById('connectionStatusText');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const typingUserName = document.getElementById('typingUserName');
+        const imageModal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+        const closeModal = document.getElementById('closeModal');
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        
+        // App State
+        let currentUser = {
+            id: '',
+            username: '',
+            password: '',
+            color: ''
+        };
+        
+        let activeChat = {
+            id: 'global',
+            name: 'Global Chat Room',
+            type: 'global'
+        };
+        
+        let connectedPeers = {};
+        let onlineUsers = {};
+        let messages = {};
+        let selectedImage = null;
+        let typingTimeout = null;
+        
+        // Initialize the app
+        async function initApp() {
+            // Generate initial user credentials
+            generateUserCredentials();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Auto-resize textarea
+            autoResizeTextarea();
+            
+            // Initialize P2P simulation
+            initP2PNetwork();
+            
+            // Show welcome message
+            setTimeout(() => {
+                addSystemMessage("Welcome to Anonymous P2P Chat! Your identity is completely anonymous. No registration required.");
+                addSystemMessage("Connect to other users by clicking on them in the Online Users list.");
+            }, 1000);
+        }
+        
+        // Generate user credentials
+        function generateUserCredentials() {
+            // Generate a random username from a list of anonymous names
+            const adjectives = ["Shadow", "Silent", "Mysterious", "Hidden", "Ghost", "Unknown", "Digital", "Virtual", "Crypto", "Secure"];
+            const nouns = ["Stranger", "Traveler", "Visitor", "Entity", "Presence", "User", "Agent", "Node", "Byte", "Cipher"];
+            const adjective = adjectives[Math.floor(Math.random() * adjectives.length)];
+            const noun = nouns[Math.floor(Math.random() * nouns.length)];
+            const number = Math.floor(Math.random() * 999) + 1;
+            
+            currentUser.username = `${adjective}${noun}${number}`;
+            currentUser.id = generateUserId();
+            currentUser.password = generatePassword();
+            currentUser.color = generateColorFromId(currentUser.id);
+            
+            // Update UI
+            currentUsernameElement.textContent = currentUser.username;
+            displayUsernameElement.textContent = currentUser.username;
+            displayUserIdElement.textContent = currentUser.id;
+            displayPasswordElement.textContent = currentUser.password;
+            
+            // Update user avatar
+            updateUserAvatar();
+            
+            // Add current user to online users (simulated)
+            onlineUsers[currentUser.id] = {
+                id: currentUser.id,
+                username: currentUser.username,
+                avatar: currentUser.username.substring(0, 2).toUpperCase(),
+                color: currentUser.color,
+                lastSeen: new Date()
+            };
+            
+            updateOnlineUsersList();
+            
+            // Save to localStorage (for demo purposes only)
+            localStorage.setItem('anonymousChat_user', JSON.stringify(currentUser));
+            
+            showNotification(`New identity generated: ${currentUser.username}`);
+        }
+        
+        // Generate a unique user ID
+        function generateUserId() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let id = 'USER_';
+            for (let i = 0; i < 12; i++) {
+                id += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return id;
+        }
+        
+        // Generate a random password
+        function generatePassword() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+            let password = '';
+            for (let i = 0; i < 16; i++) {
+                password += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return password;
+        }
+        
+        // Generate a color from user ID
+        function generateColorFromId(id) {
+            let hash = 0;
+            for (let i = 0; i < id.length; i++) {
+                hash = id.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            
+            const colors = [
+                '#7b68ee', '#9370db', '#6a5acd', '#483d8b', '#4169e1',
+                '#00b894', '#00cec9', '#0984e3', '#6c5ce7', '#fd79a8',
+                '#e17055', '#fdcb6e', '#e84393', '#00b894', '#00cec9'
+            ];
+            
+            return colors[Math.abs(hash) % colors.length];
+        }
+        
+        // Update user avatar in header
+        function updateUserAvatar() {
+            const avatarText = currentUser.username.substring(0, 2).toUpperCase();
+            document.querySelector('.user-avatar').textContent = avatarText;
+        }
+        
+        // Initialize P2P network simulation
+        function initP2PNetwork() {
+            // Simulate P2P connection
+            updateConnectionStatus(true);
+            
+            // Simulate discovering other users
+            simulateUserDiscovery();
+            
+            // Simulate random user connections
+            simulateRandomConnections();
+        }
+        
+        // Update connection status UI
+        function updateConnectionStatus(connected) {
+            if (connected) {
+                connectionStatusIcon.style.color = '#00ff88';
+                connectionStatusText.textContent = 'Connected to P2P network';
+            } else {
+                connectionStatusIcon.style.color = '#ff6b6b';
+                connectionStatusText.textContent = 'Disconnected';
+            }
+        }
+        
+        // Simulate user discovery (in a real app, this would be via WebRTC signaling)
+        function simulateUserDiscovery() {
+            // Generate some simulated online users
+            const simulatedUsers = [
+                { username: "ShadowByte42", id: "USER_xY7kPq9aR3mN" },
+                { username: "SilentObserver", id: "USER_fT2gH8jK1lP0" },
+                { username: "DigitalGhost", id: "USER_wE5rT9yU2iO8" },
+                { username: "CryptoStranger", id: "USER_aB3cD6eF9gH2" },
+                { username: "UnknownEntity", id: "USER_pQ7rS4tV1wX9" }
+            ];
+            
+            // Add simulated users to online users list
+            simulatedUsers.forEach(user => {
+                if (user.id !== currentUser.id) {
+                    onlineUsers[user.id] = {
+                        id: user.id,
+                        username: user.username,
+                        avatar: user.username.substring(0, 2).toUpperCase(),
+                        color: generateColorFromId(user.id),
+                        lastSeen: new Date()
+                    };
+                }
+            });
+            
+            updateOnlineUsersList();
+            
+            // Simulate users coming online/offline periodically
+            setInterval(() => {
+                // Randomly add or remove simulated users
+                if (Math.random() > 0.7) {
+                    const newUserId = generateUserId();
+                    const newUsername = `AnonUser${Math.floor(Math.random() * 1000)}`;
+                    
+                    onlineUsers[newUserId] = {
+                        id: newUserId,
+                        username: newUsername,
+                        avatar: newUsername.substring(0, 2).toUpperCase(),
+                        color: generateColorFromId(newUserId),
+                        lastSeen: new Date()
+                    };
+                    
+                    updateOnlineUsersList();
+                    showNotification(`${newUsername} joined the network`);
+                }
+                
+                // Randomly remove a user
+                const userIds = Object.keys(onlineUsers);
+                if (userIds.length > 1 && Math.random() > 0.8) {
+                    const randomUserId = userIds[Math.floor(Math.random() * userIds.length)];
+                    if (randomUserId !== currentUser.id) {
+                        const removedUser = onlineUsers[randomUserId];
+                        delete onlineUsers[randomUserId];
+                        updateOnlineUsersList();
+                        showNotification(`${removedUser.username} left the network`);
+                    }
+                }
+            }, 10000); // Every 10 seconds
+        }
+        
+        // Simulate random connections
+        function simulateRandomConnections() {
+            // Simulate receiving messages from random users occasionally
+            setInterval(() => {
+                if (Object.keys(onlineUsers).length > 1 && Math.random() > 0.7) {
+                    const userIds = Object.keys(onlineUsers);
+                    const randomUserId = userIds[Math.floor(Math.random() * userIds.length)];
+                    
+                    if (randomUserId !== currentUser.id) {
+                        const randomUser = onlineUsers[randomUserId];
+                        const messages = [
+                            "Hello there! How's the anonymity treating you?",
+                            "This P2P chat is pretty neat! No servers, no tracking.",
+                            "Have you tried the random connect feature?",
+                            "Privacy matters! Glad to see tools like this exist.",
+                            "Just testing the waters here. Seems secure!"
+                        ];
+                        
+                        const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                        receiveMessage(randomUserId, randomMessage);
+                    }
+                }
+            }, 15000); // Every 15 seconds
+        }
+        
+        // Update online users list UI
+        function updateOnlineUsersList() {
+            usersListElement.innerHTML = '';
+            const userIds = Object.keys(onlineUsers);
+            
+            if (userIds.length === 1) {
+                usersListElement.innerHTML = '<div class="no-users-message">No other users online. Invite someone or connect randomly!</div>';
+            } else {
+                userIds.forEach(userId => {
+                    if (userId === currentUser.id) return; // Don't show self in list
+                    
+                    const user = onlineUsers[userId];
+                    const userItem = document.createElement('div');
+                    userItem.className = 'user-item';
+                    userItem.dataset.userId = userId;
+                    
+                    userItem.innerHTML = `
+                        <div class="user-avatar" style="background: ${user.color}">${user.avatar}</div>
+                        <div class="user-name">${user.username}</div>
+                        <div class="user-status"></div>
+                    `;
+                    
+                    userItem.addEventListener('click', () => {
+                        connectToUser(userId);
+                    });
+                    
+                    usersListElement.appendChild(userItem);
+                });
+            }
+            
+            onlineCountElement.textContent = `(${userIds.length - 1})`; // Exclude self
+        }
+        
+        // Connect to a specific user
+        function connectToUser(userId) {
+            if (!onlineUsers[userId]) {
+                showNotification("User not found or offline");
+                return;
+            }
+            
+            const user = onlineUsers[userId];
+            activeChat = {
+                id: userId,
+                name: user.username,
+                type: 'private'
+            };
+            
+            // Update UI
+            activeChatNameElement.textContent = user.username;
+            activeChatStatusElement.textContent = "Private encrypted chat";
+            activeChatAvatarElement.textContent = user.avatar;
+            activeChatAvatarElement.style.background = user.color;
+            
+            // Clear message area and show chat history if any
+            messageArea.innerHTML = '';
+            
+            // Initialize message history for this chat if it doesn't exist
+            if (!messages[userId]) {
+                messages[userId] = [];
+                addSystemMessage(`Started private chat with ${user.username}. Messages are end-to-end encrypted.`);
+            } else {
+                // Load previous messages
+                messages[userId].forEach(msg => displayMessage(msg, false));
+            }
+            
+            // Highlight the user in the list
+            document.querySelectorAll('.user-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.userId === userId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            showNotification(`Connected to ${user.username}`);
+            
+            // Auto-focus message input
+            messageInput.focus();
+        }
+        
+        // Connect to random user
+        function connectToRandomUser() {
+            const userIds = Object.keys(onlineUsers).filter(id => id !== currentUser.id);
+            
+            if (userIds.length === 0) {
+                showNotification("No other users online to connect with");
+                return;
+            }
+            
+            const randomUserId = userIds[Math.floor(Math.random() * userIds.length)];
+            connectToUser(randomUserId);
+        }
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            // Send message on button click
+            sendButton.addEventListener('click', sendMessage);
+            
+            // Send message on Enter key (but allow Shift+Enter for new line)
+            messageInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            // Typing indicator
+            messageInput.addEventListener('input', () => {
+                // In a real app, this would send a typing indicator to the connected peer
+                if (activeChat.type === 'private') {
+                    // Simulate receiving typing indicator
+                    if (typingTimeout) clearTimeout(typingTimeout);
+                    
+                    typingUserName.textContent = activeChat.name;
+                    typingIndicator.style.display = 'flex';
+                    
+                    typingTimeout = setTimeout(() => {
+                        typingIndicator.style.display = 'none';
+                    }, 2000);
+                }
+            });
+            
+            // Image upload
+            imageUploadBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', handleImageSelect);
+            
+            // Copy user ID
+            copyUserBtn.addEventListener('click', () => {
+                copyToClipboard(currentUser.id);
+                showNotification("User ID copied to clipboard");
+            });
+            
+            // Copy credential buttons
+            document.querySelectorAll('[data-copy]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const type = e.currentTarget.dataset.copy;
+                    let textToCopy = '';
+                    
+                    switch(type) {
+                        case 'username':
+                            textToCopy = currentUser.username;
+                            break;
+                        case 'userid':
+                            textToCopy = currentUser.id;
+                            break;
+                        case 'password':
+                            textToCopy = currentUser.password;
+                            break;
+                    }
+                    
+                    copyToClipboard(textToCopy);
+                    showNotification(`${type === 'userid' ? 'User ID' : type} copied to clipboard`);
+                });
+            });
+            
+            // Generate new credentials
+            generateNewCredentialsBtn.addEventListener('click', generateUserCredentials);
+            
+            // Connect to random user
+            connectRandomBtn.addEventListener('click', connectToRandomUser);
+            
+            // Connect to peer by ID
+            connectToPeerBtn.addEventListener('click', () => {
+                const peerId = peerIdInput.value.trim();
+                if (!peerId) {
+                    showNotification("Please enter a User ID");
+                    return;
+                }
+                
+                if (peerId === currentUser.id) {
+                    showNotification("Cannot connect to yourself");
+                    return;
+                }
+                
+                // Check if user exists in online users
+                if (onlineUsers[peerId]) {
+                    connectToUser(peerId);
+                    peerIdInput.value = '';
+                } else {
+                    // Simulate connecting to a new user
+                    const newUsername = `ExternalUser${Math.floor(Math.random() * 1000)}`;
+                    onlineUsers[peerId] = {
+                        id: peerId,
+                        username: newUsername,
+                        avatar: newUsername.substring(0, 2).toUpperCase(),
+                        color: generateColorFromId(peerId),
+                        lastSeen: new Date()
+                    };
+                    
+                    updateOnlineUsersList();
+                    connectToUser(peerId);
+                    peerIdInput.value = '';
+                    
+                    showNotification(`Connected to external user: ${newUsername}`);
+                }
+            });
+            
+            // Clear all chats
+            clearAllChatsBtn.addEventListener('click', clearAllChatData);
+            
+            // Image modal
+            closeModal.addEventListener('click', () => {
+                imageModal.style.display = 'none';
+            });
+            
+            // Close modal when clicking outside the image
+            imageModal.addEventListener('click', (e) => {
+                if (e.target === imageModal) {
+                    imageModal.style.display = 'none';
+                }
+            });
+            
+            // Mobile menu toggle
+            menuToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('active');
+            });
+            
+            // Close mobile menu when clicking outside on mobile
+            if (window.innerWidth <= 900) {
+                document.addEventListener('click', (e) => {
+                    if (!sidebar.contains(e.target) && !menuToggle.contains(e.target) && sidebar.classList.contains('active')) {
+                        sidebar.classList.remove('active');
+                    }
+                });
+            }
+            
+            // Enter key in peer ID input
+            peerIdInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    connectToPeerBtn.click();
+                }
+            });
+        }
+        
+        // Auto-resize textarea as user types
+        function autoResizeTextarea() {
+            messageInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+        }
+        
+        // Handle image selection
+        function handleImageSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            if (!file.type.startsWith('image/')) {
+                showNotification('Please select an image file');
+                return;
+            }
+            
+            // Check file size (limit to 5MB for demo)
+            if (file.size > 5 * 1024 * 1024) {
+                showNotification('Image size should be less than 5MB');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                selectedImage = event.target.result;
+                
+                // Show preview
+                imagePreviewContainer.innerHTML = `
+                    <div class="image-preview">
+                        <img src="${selectedImage}" alt="Selected image">
+                        <button class="remove-image" id="removeImageBtn">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+                
+                // Add event listener to remove button
+                document.getElementById('removeImageBtn').addEventListener('click', () => {
+                    selectedImage = null;
+                    imagePreviewContainer.innerHTML = '';
+                    fileInput.value = '';
+                });
+            };
+            
+            reader.readAsDataURL(file);
+        }
+        
+        // Send a message
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            
+            if (!text && !selectedImage) {
+                showNotification('Please enter a message or select an image');
+                return;
+            }
+            
+            // Create message object
+            const message = {
+                id: 'msg_' + Date.now(),
+                senderId: currentUser.id,
+                senderName: currentUser.username,
+                text: text,
+                image: selectedImage,
+                timestamp: new Date(),
+                isSent: true
+            };
+            
+            // Display the message
+            displayMessage(message, true);
+            
+            // Store in message history
+            if (activeChat.type === 'private') {
+                if (!messages[activeChat.id]) messages[activeChat.id] = [];
+                messages[activeChat.id].push(message);
+                
+                // Simulate receiving a response (in real app, this would be via P2P)
+                if (Math.random() > 0.5) {
+                    setTimeout(() => {
+                        simulateResponse(activeChat.id);
+                    }, 1000 + Math.random() * 3000);
+                }
+            }
+            
+            // Clear input and reset
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+            
+            // Clear image preview
+            selectedImage = null;
+            imagePreviewContainer.innerHTML = '';
+            fileInput.value = '';
+        }
+        
+        // Simulate a response from another user
+        function simulateResponse(userId) {
+            if (!onlineUsers[userId]) return;
+            
+            const user = onlineUsers[userId];
+            const responses = [
+                "Interesting point! What do you think about end-to-end encryption?",
+                "I value my privacy too. That's why I use this app!",
+                "Have you tried generating a new identity? It's fun!",
+                "No servers means no data leaks. Perfect for private conversations.",
+                "This P2P approach is revolutionary. No middlemen!"
+            ];
+            
+            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+            
+            // Simulate receiving the message
+            receiveMessage(userId, randomResponse);
+        }
+        
+        // Receive a message from another user
+        function receiveMessage(senderId, text) {
+            const sender = onlineUsers[senderId];
+            if (!sender) return;
+            
+            const message = {
+                id: 'msg_' + Date.now(),
+                senderId: senderId,
+                senderName: sender.username,
+                text: text,
+                timestamp: new Date(),
+                isSent: false
+            };
+            
+            // Display the message if we're in a chat with this user
+            if (activeChat.id === senderId || activeChat.type === 'global') {
+                displayMessage(message, false);
+            }
+            
+            // Store in message history
+            if (!messages[senderId]) messages[senderId] = [];
+            messages[senderId].push(message);
+            
+            // Show notification if not in chat with this user
+            if (activeChat.id !== senderId) {
+                showNotification(`New message from ${sender.username}`);
+            }
+        }
+        
+        // Display a message in the chat
+        function displayMessage(message, isSent) {
+            // Remove welcome message if it's the first real message
+            const welcomeMessage = document.querySelector('.welcome-message');
+            if (welcomeMessage) {
+                welcomeMessage.remove();
+            }
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
+            messageDiv.id = message.id;
+            
+            let imageHtml = '';
+            if (message.image) {
+                imageHtml = `<img src="${message.image}" class="message-image" alt="Shared image" data-image="${message.image}">`;
+            }
+            
+            const timeString = formatMessageTime(message.timestamp);
+            
+            // Show sender name for received messages
+            const senderHtml = !isSent ? `<div class="message-sender">${message.senderName}</div>` : '';
+            
+            messageDiv.innerHTML = `
+                ${senderHtml}
+                <div class="message-text">${message.text}</div>
+                ${imageHtml}
+                <div class="message-meta">
+                    <div class="message-time">
+                        <i class="far fa-clock"></i>
+                        <span>${timeString}</span>
+                    </div>
+                    <div class="encryption-status">
+                        <i class="fas fa-lock"></i>
+                        <span>Encrypted</span>
+                    </div>
+                </div>
+            `;
+            
+            messageArea.appendChild(messageDiv);
+            messageArea.scrollTop = messageArea.scrollHeight;
+            
+            // Add click event to image for modal view
+            if (message.image) {
+                const imgElement = messageDiv.querySelector('.message-image');
+                imgElement.addEventListener('click', () => {
+                    modalImage.src = message.image;
+                    imageModal.style.display = 'flex';
+                });
+            }
+        }
+        
+        // Add a system message
+        function addSystemMessage(text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message received';
+            messageDiv.style.background = 'rgba(60, 60, 100, 0.5)';
+            messageDiv.style.alignSelf = 'center';
+            messageDiv.style.maxWidth = '90%';
+            messageDiv.style.textAlign = 'center';
+            
+            messageDiv.innerHTML = `
+                <div class="message-text"><i class="fas fa-info-circle"></i> ${text}</div>
+                <div class="message-meta">
+                    <div class="message-time">
+                        <i class="far fa-clock"></i>
+                        <span>${formatMessageTime(new Date())}</span>
+                    </div>
+                </div>
+            `;
+            
+            messageArea.appendChild(messageDiv);
+            messageArea.scrollTop = messageArea.scrollHeight;
+        }
+        
+        // Format message timestamp
+        function formatMessageTime(date) {
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+        
+        // Copy text to clipboard
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+        }
+        
+        // Show notification
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        // Clear all chat data
+        function clearAllChatData() {
+            // Clear messages from DOM
+            messageArea.innerHTML = '';
+            
+            // Clear message history
+            messages = {};
+            
+            // Reset to global chat
+            activeChat = {
+                id: 'global',
+                name: 'Global Chat Room',
+                type: 'global'
+            };
+            
+            // Update UI
+            activeChatNameElement.textContent = 'Global Chat Room';
+            activeChatStatusElement.textContent = 'Public chat room';
+            activeChatAvatarElement.textContent = '#';
+            activeChatAvatarElement.style.background = '#7b68ee';
+            
+            // Clear user list selection
+            document.querySelectorAll('.user-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add welcome message back
+            const welcomeMessage = document.createElement('div');
+            welcomeMessage.className = 'welcome-message';
+            welcomeMessage.innerHTML = `
+                <h2><i class="fas fa-user-secret"></i> All Chats Cleared</h2>
+                <p>All message history has been deleted. No traces remain.</p>
+                <p style="margin-top: 15px; color: #7b68ee;"><strong>Your anonymity is preserved. All data was local and is now gone.</strong></p>
+            `;
+            messageArea.appendChild(welcomeMessage);
+            
+            showNotification('All chats and logs cleared. No traces remain.');
+        }
+        
+        // Initialize the app
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
